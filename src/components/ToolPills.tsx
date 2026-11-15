@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useI18n } from '../i18n/I18nProvider'
 import type { ToolDefinition } from '../tools/registry'
 
 interface ToolPillsProps {
@@ -8,6 +9,7 @@ interface ToolPillsProps {
 
 // A horizontally scrollable row of tool shortcuts that snaps to each item on small screens.
 export function ToolPills({ label, items }: ToolPillsProps) {
+  const { tool: toolText } = useI18n()
   return (
     <nav aria-label={label} className="space-y-3">
       <h2 className="text-lg font-semibold">{label}</h2>
@@ -21,7 +23,7 @@ export function ToolPills({ label, items }: ToolPillsProps) {
                 className="glass flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition hover:border-accent2"
               >
                 <Icon aria-hidden="true" className="h-4 w-4 text-accent2" />
-                {tool.name}
+                {toolText(tool).name}
               </Link>
             </li>
           )

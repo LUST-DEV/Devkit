@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useI18n } from '../../i18n/I18nProvider'
 
 export const INTRO_DURATION_MS = 5000
-
-const LINES = ['One workspace. Every developer tool.', 'Local-first: your data never leaves your browser.', 'No account. No telemetry.']
 
 interface IntroSplashProps {
   onDone: () => void
@@ -12,8 +11,10 @@ interface IntroSplashProps {
 
 // A short branded intro, shown on the first visit only. It can always be skipped.
 export function IntroSplash({ onDone, durationMs = INTRO_DURATION_MS }: IntroSplashProps) {
+  const { t } = useI18n()
   const doneRef = useRef(onDone)
   const skipRef = useRef<HTMLButtonElement>(null)
+  const lines = [t('intro.line1'), t('intro.line2'), t('intro.line3')]
 
   useEffect(() => {
     doneRef.current = onDone
@@ -35,13 +36,13 @@ export function IntroSplash({ onDone, durationMs = INTRO_DURATION_MS }: IntroSpl
     }
   }
 
-  const lineDuration = durationMs / LINES.length
+  const lineDuration = durationMs / lines.length
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to DEVKIT"
+      aria-label={t('intro.dialog')}
       onKeyDown={onKeyDown}
       className="fixed inset-0 z-[60] grid place-content-center justify-items-center gap-8 bg-app px-6 text-center text-fg"
       style={{ backgroundImage: 'radial-gradient(40rem 30rem at 50% 30%, var(--glow-a), transparent 65%)' }}
@@ -52,9 +53,9 @@ export function IntroSplash({ onDone, durationMs = INTRO_DURATION_MS }: IntroSpl
       </div>
       <p className="text-4xl font-bold tracking-tight">DEVKIT</p>
       <div className="relative h-14 w-full max-w-md">
-        {LINES.map((line, index) => (
+        {lines.map((line, index) => (
           <p
-            key={line}
+            key={index}
             className="intro-line absolute inset-0 grid place-content-center text-lg text-muted"
             style={{ animationDuration: `${lineDuration}ms`, animationDelay: `${lineDuration * index}ms` }}
           >
@@ -71,7 +72,7 @@ export function IntroSplash({ onDone, durationMs = INTRO_DURATION_MS }: IntroSpl
         onClick={onDone}
         className="min-h-11 rounded-xl border border-edge px-5 text-sm font-medium text-muted transition-colors hover:bg-edge hover:text-fg"
       >
-        Skip intro
+        {t('intro.skip')}
       </button>
     </div>
   )

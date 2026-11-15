@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react'
 import { Link } from 'react-router'
 import { useToolHistory } from '../features/toolHistory/ToolHistoryProvider'
+import { useI18n } from '../i18n/I18nProvider'
 import type { ToolDefinition } from '../tools/registry'
 
 interface ToolCardProps {
@@ -12,6 +13,8 @@ interface ToolCardProps {
 export function ToolCard({ tool, isFirst = false }: ToolCardProps) {
   const Icon = tool.icon
   const { favorites, toggleFavorite } = useToolHistory()
+  const { t, tool: toolText } = useI18n()
+  const text = toolText(tool)
   const isFavorite = favorites.includes(tool.id)
 
   return (
@@ -25,10 +28,10 @@ export function ToolCard({ tool, isFirst = false }: ToolCardProps) {
           <Icon aria-hidden="true" className="h-5 w-5" />
         </span>
         <span className="min-w-0">
-          <span className="block font-semibold">{tool.name}</span>
-          <span className="block text-sm text-muted">{tool.description}</span>
+          <span className="block font-semibold">{text.name}</span>
+          <span className="block text-sm text-muted">{text.description}</span>
           {tool.availability === 'planned' && (
-            <span className="mt-2 inline-block rounded-full border border-edge px-2 py-0.5 text-xs text-muted">Coming soon</span>
+            <span className="mt-2 inline-block rounded-full border border-edge px-2 py-0.5 text-xs text-muted">{t('common.comingSoon')}</span>
           )}
         </span>
       </Link>
@@ -36,7 +39,7 @@ export function ToolCard({ tool, isFirst = false }: ToolCardProps) {
         type="button"
         data-tour={isFirst ? 'favorite-first' : undefined}
         aria-pressed={isFavorite}
-        aria-label={`Favorite ${tool.name}`}
+        aria-label={t('tool.favorite', { name: text.name })}
         onClick={() => toggleFavorite(tool.id)}
         className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:bg-edge hover:text-fg"
       >

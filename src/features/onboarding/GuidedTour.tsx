@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { useI18n } from '../../i18n/I18nProvider'
 import { useOnboarding } from './OnboardingProvider'
 import { TOUR_STEPS } from './tourSteps'
 
@@ -51,6 +52,7 @@ function sameBox(a: Box | null, b: Box | null): boolean {
 // A game-style tour: the page is blurred except for the spotlighted element, and the user taps it to move on.
 export function GuidedTour({ controls }: { controls: TourControls }) {
   const { tourOpen, tourStep, setTourStep, endTour } = useOnboarding()
+  const { t, tr } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [box, setBox] = useState<Box | null>(null)
@@ -258,23 +260,17 @@ export function GuidedTour({ controls }: { controls: TourControls }) {
       <div
         ref={dialogRef}
         role="dialog"
-        aria-label="Guided tour"
+        aria-label={t('tour.dialog')}
         aria-describedby="tour-body"
         tabIndex={-1}
         className={`glass page-enter fixed inset-x-3 z-[56] mx-auto max-w-md space-y-3 rounded-2xl p-4 outline-none ${placementClass}`}
       >
-        <p className="text-xs text-muted">
-          Step {tourStep + 1} of {TOUR_STEPS.length}
-        </p>
-        <h2 className="text-lg font-semibold">{step.title}</h2>
+        <p className="text-xs text-muted">{t('tour.stepOf', { n: tourStep + 1, total: TOUR_STEPS.length })}</p>
+        <h2 className="text-lg font-semibold">{tr(`tour.step.${step.id}.title`, step.title)}</h2>
         <p id="tour-body" className="text-sm text-muted">
-          {step.body}
+          {tr(`tour.step.${step.id}.body`, step.body)}
         </p>
-        {isClickStep && (
-          <p className="text-xs text-accent2">
-            {hole ? 'Tap the glowing spot to continue.' : 'This is not on the screen right now. You can skip this step.'}
-          </p>
-        )}
+        {isClickStep && <p className="text-xs text-accent2">{hole ? t('tour.hint.tap') : t('tour.hint.missing')}</p>}
         <div aria-hidden="true" className="flex gap-1">
           {TOUR_STEPS.map((item, index) => (
             <span key={item.id} className={`h-1.5 flex-1 rounded-full ${index === tourStep ? 'bg-accent2' : 'bg-edge'}`} />
@@ -282,14 +278,14 @@ export function GuidedTour({ controls }: { controls: TourControls }) {
         </div>
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => endTour('skipped')} className={`${buttonBase} text-muted hover:bg-edge hover:text-fg`}>
-            Skip tour
+            {t('tour.skipTour')}
           </button>
           <div className="flex gap-2">
             <button type="button" disabled={isFirst} onClick={back} className={`${buttonBase} border border-edge hover:bg-edge disabled:opacity-50`}>
-              Back
+              {t('tour.back')}
             </button>
             <button type="button" onClick={next} className={`${buttonBase} bg-accent text-white`}>
-              {isLast ? 'Finish' : isClickStep ? 'Skip this step' : 'Next'}
+              {isLast ? t('tour.finish') : isClickStep ? t('tour.skipStep') : t('tour.next')}
             </button>
           </div>
         </div>

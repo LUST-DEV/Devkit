@@ -6,22 +6,24 @@ import { Onboarding } from '../features/onboarding/Onboarding'
 import { ToolGuide } from '../features/onboarding/ToolGuide'
 import { CommandPalette } from '../features/search/CommandPalette'
 import { useToolHistory } from '../features/toolHistory/ToolHistoryProvider'
+import type { MessageKey } from '../i18n/i18n'
+import { useI18n } from '../i18n/I18nProvider'
 import { getToolById } from '../tools/registry'
 import { PageSkeleton } from './PageSkeleton'
 
 interface NavItem {
   to: string
-  label: string
+  labelKey: MessageKey
   icon: LucideIcon
   end?: boolean
   tour?: string
 }
 
 const navItems: readonly NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/tools', label: 'Tools', icon: Wrench, tour: 'nav-tools' },
-  { to: '/help', label: 'Help', icon: Info },
-  { to: '/settings', label: 'Settings', icon: Settings, tour: 'nav-settings' },
+  { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: '/tools', labelKey: 'nav.tools', icon: Wrench, tour: 'nav-tools' },
+  { to: '/help', labelKey: 'nav.help', icon: Info },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings, tour: 'nav-settings' },
 ]
 
 function linkClass({ isActive }: { isActive: boolean }) {
@@ -37,6 +39,7 @@ interface SidebarContentProps {
 }
 
 function SidebarContent({ collapsed, onOpenSearch, onNavigate, onToggleCollapse }: SidebarContentProps) {
+  const { t } = useI18n()
   return (
     <div className="flex h-full flex-col gap-4 p-3">
       <p className="flex items-center gap-2 px-3 pt-2 text-lg font-bold tracking-tight">
@@ -50,13 +53,14 @@ function SidebarContent({ collapsed, onOpenSearch, onNavigate, onToggleCollapse 
         className="flex min-h-11 items-center gap-3 rounded-xl border border-edge px-3 py-2 text-sm text-muted transition-colors hover:bg-edge hover:text-fg"
       >
         <Search aria-hidden="true" className="h-5 w-5 shrink-0" />
-        <span className={collapsed ? 'sr-only' : 'flex-1 text-left'}>Search</span>
+        <span className={collapsed ? 'sr-only' : 'flex-1 text-left'}>{t('search.button')}</span>
         {!collapsed && <kbd className="rounded-md border border-edge px-1.5 py-0.5 text-xs">Ctrl K</kbd>}
       </button>
-      <nav aria-label="Main" className="flex-1">
+      <nav aria-label={t('nav.main')} className="flex-1">
         <ul className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon
+            const label = t(item.labelKey)
             return (
               <li key={item.to}>
                 <NavLink
@@ -65,10 +69,10 @@ function SidebarContent({ collapsed, onOpenSearch, onNavigate, onToggleCollapse 
                   data-tour={item.tour}
                   className={linkClass}
                   onClick={onNavigate}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? label : undefined}
                 >
                   <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-                  <span className={collapsed ? 'sr-only' : ''}>{item.label}</span>
+                  <span className={collapsed ? 'sr-only' : ''}>{label}</span>
                 </NavLink>
               </li>
             )
@@ -77,17 +81,17 @@ function SidebarContent({ collapsed, onOpenSearch, onNavigate, onToggleCollapse 
       </nav>
       <p data-tour="privacy" className="flex items-center gap-2 rounded-lg px-3 py-1 text-xs text-muted">
         <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-accent2" />
-        <span className={collapsed ? 'sr-only' : ''}>Local only. Nothing leaves your browser.</span>
+        <span className={collapsed ? 'sr-only' : ''}>{t('privacy.localOnly')}</span>
       </p>
       {onToggleCollapse && (
         <button
           type="button"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-edge hover:text-fg"
         >
           {collapsed ? <PanelLeftOpen aria-hidden="true" className="h-5 w-5" /> : <PanelLeftClose aria-hidden="true" className="h-5 w-5" />}
-          <span className={collapsed ? 'sr-only' : ''}>Collapse</span>
+          <span className={collapsed ? 'sr-only' : ''}>{t('sidebar.collapseShort')}</span>
         </button>
       )}
     </div>
@@ -99,6 +103,7 @@ export function Layout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const location = useLocation()
+  const { t } = useI18n()
   const { recordVisit } = useToolHistory()
   const mainRef = useRef<HTMLElement>(null)
   const isFirstRender = useRef(true)
@@ -163,7 +168,7 @@ export function Layout() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-white"
       >
-        Skip to content
+        {t('a11y.skipToContent')}
       </a>
 
       <aside
@@ -176,7 +181,7 @@ export function Layout() {
 
       {drawerOpen && (
         <div className="fixed inset-0 z-40 overscroll-contain md:hidden">
-          <button type="button" aria-label="Close menu" onClick={closeDrawer} className="absolute inset-0 bg-black/60" />
+          <button type="button" aria-label={t('menu.close')} onClick={closeDrawer} className="absolute inset-0 bg-black/60" />
           <aside className="glass drawer-enter relative h-full w-72 max-w-[85vw] overflow-y-auto overscroll-contain rounded-r-2xl">
             <SidebarContent
               collapsed={false}
@@ -196,7 +201,7 @@ export function Layout() {
         <header className="glass sticky top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-3 mt-3 flex items-center gap-2 rounded-full py-1 pl-1 pr-1 md:hidden">
           <button
             type="button"
-            aria-label="Open menu"
+            aria-label={t('menu.open')}
             aria-expanded={drawerOpen}
             data-tour="menu"
             onClick={() => setDrawerOpen(true)}
@@ -207,7 +212,7 @@ export function Layout() {
           <span className="font-semibold">DEVKIT</span>
           <button
             type="button"
-            aria-label="Open search"
+            aria-label={t('search.open')}
             data-tour="search"
             onClick={openSearch}
             className="ml-auto grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-edge"

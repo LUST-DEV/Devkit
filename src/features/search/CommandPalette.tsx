@@ -2,19 +2,22 @@ import { Search } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { ENTRIES } from './entries'
+import { useI18n } from '../../i18n/I18nProvider'
+import { buildEntries } from './entries'
 import { filterEntries } from './search'
 import type { SearchEntry } from './search'
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
+  const { t, tool: toolText } = useI18n()
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const results = useMemo(() => filterEntries(ENTRIES, query), [query])
+  const entries = useMemo(() => buildEntries(t, toolText), [t, toolText])
+  const results = useMemo(() => filterEntries(entries, query), [entries, query])
   const active = Math.min(activeIndex, Math.max(results.length - 1, 0))
 
   // Focus the field on open and give the focus back to the previous element on close.
@@ -73,7 +76,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={t('palette.label')}
         onKeyDown={onKeyDown}
         className="glass page-enter w-full max-w-lg overflow-hidden rounded-2xl"
       >
@@ -88,8 +91,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
             aria-autocomplete="list"
-            aria-label="Search tools and pages"
-            placeholder="Search tools and pages"
+            aria-label={t('palette.placeholder')}
+            placeholder={t('palette.placeholder')}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -103,7 +106,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close search"
+            aria-label={t('palette.close')}
             className="grid h-11 min-w-11 place-items-center rounded-lg border border-edge px-2 text-xs text-muted hover:bg-edge"
           >
             Esc
@@ -111,7 +114,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         </div>
 
         {results.length > 0 ? (
-          <ul id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto overscroll-contain p-2">
+          <ul id={listId} role="listbox" aria-label={t('palette.results')} className="max-h-[50vh] overflow-y-auto overscroll-contain p-2">
             {results.map((entry, index) => (
               <li
                 key={`${entry.group}-${entry.id}`}
@@ -126,13 +129,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   <span className="block truncate font-medium">{entry.title}</span>
                   <span className={`block truncate text-xs ${index === active ? 'text-white/80' : 'text-muted'}`}>{entry.description}</span>
                 </span>
-                <span className={`shrink-0 text-xs ${index === active ? 'text-white/80' : 'text-muted'}`}>{entry.group}</span>
+                <span className={`shrink-0 text-xs ${index === active ? 'text-white/80' : 'text-muted'}`}>
+                  {entry.group === 'Tools' ? t('palette.group.tools') : t('palette.group.pages')}
+                </span>
               </li>
             ))}
           </ul>
         ) : (
           <p role="status" className="p-4 text-sm text-muted">
-            No results for &quot;{query}&quot;
+            {t('palette.noResults', { query })}
           </p>
         )}
       </div>
